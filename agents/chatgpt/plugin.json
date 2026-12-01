@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ventrilo",
+  "version": "0.4.7",
+  "description": "Use your connected Chrome profiles through remote MCP and watch browser tasks in the Ventrilo monitor.",
+  "author": {
+    "name": "Ventrilo.ai",
+    "email": "mkarpinsky@ventrilo.ai"
+  },
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/setup-ventrilo/SKILL.md",
+      "interface": {
+        "displayName": "Ventrilo",
+        "shortDescription": "Your browser, connected",
+        "longDescription": "Use your connected Chrome profiles from ChatGPT. Open Ventrilo's browser monitor to watch observed browser activity, screenshots and timelines. Browser execution requires the Ventrilo Chrome extension to be installed, signed in and connected. Chats and requests for human help stay in ChatGPT. The monitor retrieves retained browser screenshots and files from the Chrome profile that stores them. No local companion is required.",
+        "developerName": "Ventrilo.ai",
+        "category": "Productivity",
+        "capabilities": [
+          "Browser automation"
+        ],
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg",
+        "defaultPrompt": "Open my Ventrilo browser monitor.",
+        "websiteURL": "https://ventrilo.ai",
+        "supportURL": "https://ventrilo.ai/help",
+        "privacyPolicyURL": "https://ventrilo.ai/privacy-policy",
+        "termsOfServiceURL": "https://ventrilo.ai/terms-of-use"
+      }
+    }
+  },
+  "license": "Apache-2.0"
+}

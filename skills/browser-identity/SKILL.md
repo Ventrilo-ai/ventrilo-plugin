@@ -1,0 +1,117 @@
+---
+name: browser-identity
+description:
+  Use when starting a browser task through Ventrilo to identify the originating
+  chat and register separately tracked delegated browser workers.
+---
+
+Before the first `connect`, determine whether you are the originating agent or a
+delegated browser worker. The optional chat reference opens the originating
+chat. The returned `activity_id` identifies your browser task.
+
+For a connection check, use `browsers({})` and then `tabs({ browser })` if the
+user wants to confirm tab visibility. These calls work before registration.
+Register before reading page content, capturing a page, handling task files, or
+changing a page or tab.
+
+## Originating agent
+
+Register the user's browser task once before handing browser work to children.
+Give your actual agent name and one natural `task` sentence with the user's goal
+and distinguishing constraints.
+
+If the host establishes that you are in a local Codex chat, read only the
+current `CODEX_THREAD_ID` from the executor environment. If it is a valid UUID
+for this chat, pass
+`conversation_ref: { namespace: "codex.local_thread", id: "<thread UUID>" }`.
+Omit the reference when the namespace or ID is unavailable. Host metadata can
+still correlate tasks when the agent cannot see it. Ventrilo creates the
+bookmark when the reference can be resolved.
+
+```js
+connect({
+  agent: 'Claude',
+  task: 'Compare direct flights to Lisbon in May within the user’s budget and flexible dates.',
+});
+```
+
+Keep the returned `activity_id`. Use the returned `monitor_url` to share the
+Monitor with the user.
+
+## Delegated browser workers
+
+Use the host's authorized orchestration to delegate; Ventrilo does not launch,
+steer or infer completion of agents. Confirm the current `connect` schema
+supports `parent_activity_id` before using this grouping contract. A server
+without that input does not support it; report the missing capability rather
+than silently registering an unrelated task or reusing a parent's handle.
+
+A parent, including a worker delegating a further subtask, hands each direct
+child:
+
+- the immediate parent's own returned `activity_id` as `parent_activity_id` (the
+  root handle for first-level workers);
+- the child's assigned task and authorized work scope;
+- the instruction to load this identity skill and register its own worker.
+
+Having MCP tools available does not establish that a child inherited the skill.
+Include this handoff in the delegated request.
+
+Each child calls `connect` with the immediate `parent_activity_id`, its own
+`agent` and `task`, and an optional `conversation_ref` for its own chat. The
+child uses the returned worker `activity_id` for its registered work. The parent
+handle establishes the relationship.
+
+A child may inherit `CODEX_THREAD_ID` from its parent. Supply a child reference
+only when the host establishes that the ID belongs to the child. The root and
+worker have independent bookmarks.
+
+Resume a worker with its own previously returned activity handle. An explicit
+new child `connect` creates a new worker, even if labels repeat. Unknown,
+deleted or conflicting parent handles fail explicitly: recover the exact
+successful handoff or report the failure, without guessing a parent or merging
+streams.
+
+## Continue the registered work
+
+Reuse your `activity_id` across calls for the registered task. `browsers({})`
+refreshes discovery after a disconnect. `get_activity({ activity_id })` reads
+the task and checks uncertain registration. Use `recover_activity({})` to
+recover a lost ID when the host provides unambiguous conversation identity. A
+shared conversation requires the exact activity ID. If delegated registration
+was uncertain, check the exact candidate ID. If it is unavailable, register your
+worker with its immediate parent ID before doing browser work.
+
+Call `update_activity` when the task changes. Report `needs_help` with a short
+`note` saying what the user needs to do, ask in the original chat, and end the
+turn. Report `done` when you finish, give the user the result, and end the turn.
+If the user stops the task, acknowledge the exact `control.stop_id` with
+`update_activity(status: "stopped", stop_id: ...)` using your own `activity_id`.
+Recover a missing `activity_id` with `recover_activity({})` in the originating
+chat. If a Stop blocked dispatch and its pending token could not be read, check
+`get_activity({ activity_id })` for a pending Stop before ending the turn. You
+can include a note on where you left off when acknowledging. End the current
+turn. When the user follows up in the originating chat, continue with the same
+`activity_id`. Admitted work marks that activity working. Follow current-view,
+input and cleanup contracts.
+
+On tools that act on a tab, you can pass an optional `caption_title` (two or
+three words naming the step, such as "Sorted results") and `caption` (one
+sentence on what the call does for the user). The Monitor shows them with the
+screenshot so the user can ride along and understand what you are doing.
+
+## Attach a file to a webpage
+
+Use `attach_file_to_page` with the current pictured control. Never print or
+transcribe file bytes. From a shell or code sandbox, call `prepare_file_upload`
+with the file's name, exact byte size and SHA-256, send the file as the body of
+one HTTP request to the returned `upload_url` (for example
+`curl -sS --fail-with-body --data-binary @FILE UPLOAD_URL`), then pass
+`file: { file_ref }`. The link works once and accepts only the declared bytes.
+The link and the `file_ref` both stop working at `expires_at`, five minutes
+after preparing. A `file_ref` serves one attachment that may have reached the
+page; after an attach that reports `input: "not_sent"` you can use it again.
+When your host's local executor passes tool arguments from code, it can pass the
+original bytes directly as `file: { file_name, content_base64 }`. The website
+may upload the file as soon as it is attached. Inspect the returned page for
+what the website did.
