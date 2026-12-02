@@ -20,13 +20,17 @@ Register the user's browser task once before handing browser work to children.
 Give your actual agent name and one natural `task` sentence with the user's goal
 and distinguishing constraints.
 
-If the host establishes that you are in a local Codex chat, read only the
-current `CODEX_THREAD_ID` from the executor environment. If it is a valid UUID
-for this chat, pass
-`conversation_ref: { namespace: "codex.local_thread", id: "<thread UUID>" }`.
-Omit the reference when the namespace or ID is unavailable. Host metadata can
-still correlate tasks when the agent cannot see it. Ventrilo creates the
-bookmark when the reference can be resolved.
+If your environment exposes the current conversation URL
+(`https://claude.ai/...` or `https://chatgpt.com/...`), pass it as `chat_url`.
+In the Claude desktop app's Code tab (`CLAUDE_CODE_ENTRYPOINT=claude-desktop`),
+when `CLAUDE_CODE_HOST_SESSION_ID` is set (and you are not a delegated child
+inheriting a parent's ID), pass
+`chat_url: "claude://code/continue?session=<CLAUDE_CODE_HOST_SESSION_ID>"`. If
+the host establishes that you are in a local Codex chat, read only the current
+`CODEX_THREAD_ID` from the executor environment and pass
+`chat_url: "codex://threads/<thread UUID>"`. Omit the link when unavailable and
+never guess. Host metadata can still correlate tasks when the agent cannot see
+it. Ventrilo creates the bookmark when the destination can be resolved.
 
 ```js
 connect({
@@ -58,9 +62,9 @@ Having MCP tools available does not establish that a child inherited the skill.
 Include this handoff in the delegated request.
 
 Each child calls `connect` with the immediate `parent_activity_id`, its own
-`agent` and `task`, and an optional `conversation_ref` for its own chat. The
-child uses the returned worker `activity_id` for its registered work. The parent
-handle establishes the relationship.
+`agent` and `task`, and an optional `chat_url` for its own chat. The child uses
+the returned worker `activity_id` for its registered work. The parent handle
+establishes the relationship.
 
 A child may inherit `CODEX_THREAD_ID` from its parent. Supply a child reference
 only when the host establishes that the ID belongs to the child. The root and
