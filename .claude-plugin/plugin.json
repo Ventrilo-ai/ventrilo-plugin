@@ -1,11 +1,11 @@
 {
   "name": "ventrilo",
   "displayName": "Ventrilo",
-  "version": "0.4.7",
+  "version": "0.4.9",
   "description": "Use your connected Chrome profiles through remote MCP and watch browser tasks in the Ventrilo monitor.",
   "author": {
     "name": "Ventrilo.ai",
-    "email": "mkarpinsky@ventrilo.ai",
+    "email": "support@ventrilo.ai",
     "url": "https://ventrilo.ai"
   },
   "homepage": "https://ventrilo.ai",

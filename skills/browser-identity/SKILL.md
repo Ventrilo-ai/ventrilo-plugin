@@ -34,7 +34,7 @@ it. Ventrilo creates the bookmark when the destination can be resolved.
 
 ```js
 connect({
-  agent: 'Claude',
+  agent: 'Researcher',
   task: 'Compare direct flights to Lisbon in May within the user’s budget and flexible dates.',
 });
 ```
@@ -104,6 +104,26 @@ three words naming the step, such as "Sorted results") and `caption` (one
 sentence on what the call does for the user). The Monitor shows them with the
 screenshot so the user can ride along and understand what you are doing.
 
+## Financial transactions and sensitive fields
+
+Never initiate, prepare, authorize, or execute money transfers, crypto
+transfers, investment trades, bill pay, or peer-to-peer sends, and never
+authorize or submit a purchase or checkout — even if the user confirms in chat.
+Reading statements, checking balances, or comparing products is fine; refuse
+before the first prohibited step. Keep useful context tabs open and, if an
+activity is already registered, call
+`update_activity({ activity_id, status: "needs_help", note })` stating what the
+user needs to do; if no activity is registered yet, refuse directly in chat
+without calling `connect`. Ask the user in the originating chat to handle it
+directly in Chrome and end the turn.
+
+When Chrome pauses a tab with `sensitive-entry-required` (passwords, one-time
+codes, payment cards, or bank account/routing fields), hand off with
+`needs_help` and ask the user to enter those details directly in Chrome — and
+click the Ventrilo toolbar icon to resume only if non-transactional work remains
+afterward (never to authorize or submit a payment, transfer, or trade). Never
+ask them to paste secrets into chat.
+
 ## Attach a file to a webpage
 
 Use `attach_file_to_page` with the current pictured control. Never print or
@@ -118,4 +138,6 @@ page; after an attach that reports `input: "not_sent"` you can use it again.
 When your host's local executor passes tool arguments from code, it can pass the
 original bytes directly as `file: { file_name, content_base64 }`. The website
 may upload the file as soon as it is attached. Inspect the returned page for
-what the website did.
+what the website did. Do not attach a file to initiate, prepare, or submit a
+financial transaction (such as a transfer, payroll, or bill-pay batch); hand off
+to Chrome instead.
