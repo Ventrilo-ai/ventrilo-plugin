@@ -1,4 +1,4 @@
-# Ventrilo
+# Ventrilo Browser Control
 
 Ventrilo lets your AI assistant work in your own Chrome. The assistant reads
 pages, clicks, fills in fields, opens and closes tabs and attaches files in the
@@ -53,11 +53,12 @@ See the [privacy policy](https://ventrilo.ai/privacy-policy) and
 
 ## Layout
 
+Each app that installs from this repository has one folder named
+`.<app>-plugin/` holding its manifest. Every app uses the same `skills/` and
+`assets/`.
+
 - `.claude-plugin/plugin.json`: the Claude plugin manifest, including the MCP
   server.
-- `agents/chatgpt/`: the ChatGPT manifest and MCP server file. The ChatGPT
-  package is a ZIP with these two files at its top level, next to `skills/` and
-  `assets/`.
 - `skills/` and `assets/`: shared by every app.
 
 ## License
