@@ -88,8 +88,9 @@ worker with its immediate parent ID before doing browser work.
 
 Call `update_activity` when the task changes. Report `needs_help` with a short
 `note` saying what the user needs to do, ask in the original chat, and end the
-turn. Report `done` when you finish, give the user the result, and end the turn.
-If the user stops the task, acknowledge the exact `control.stop_id` with
+turn. Report `done` when you finish (optionally with a short `note` summarizing
+the outcome), give the user the result, and end the turn. If the user stops the
+task, acknowledge the exact `control.stop_id` with
 `update_activity(status: "stopped", stop_id: ...)` using your own `activity_id`.
 Recover a missing `activity_id` with `recover_activity({})` in the originating
 chat. If a Stop blocked dispatch and its pending token could not be read, check
